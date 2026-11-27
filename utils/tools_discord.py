@@ -13,6 +13,7 @@ from utils.followup import FollowupButton
 
 
 async def veterancy_calc(hall_of_fame: discord.TextChannel, user: discord.Member = None):
+	# TODO: breaks if user is None?
 	messages = [message async for message in hall_of_fame.history(limit=None)]
 	user_scores = dict()
 	user_time = 0
@@ -90,7 +91,7 @@ async def send_message(
 		view: discord.ui.View = uf.get_followup_view(followups)
 	else:
 		view: discord.ui.View = discord.ui.View()
-	if kwargs.get('mentions_allowed', False):
+	if not kwargs.get('mentions_allowed', False):
 		text = text.replace('@', '')
 
 	sent: discord.Message | None = None
@@ -264,7 +265,7 @@ async def send_roll(
 	
 	title = f'**Roll Result:** {"".join(builder)}'
 	
-	description = roll_recursive_builder(roll_pieces)[1:-1].replace('*', '\*')
+	description = roll_recursive_builder(roll_pieces)[1:-1].replace('*', '\\*')
 	if description[0] == '-':
 		description = '\\' + description
 

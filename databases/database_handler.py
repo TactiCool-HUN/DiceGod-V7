@@ -12,6 +12,7 @@ class DatabaseConnection:
 
 	def __enter__(self):
 		self.connection = sqlite3.connect(self.host)
+		cursor.execute("PRAGMA foreign_keys = ON;")
 		return self.connection
 
 	def __exit__(self, exc_type, exc_val, exc_tb):
@@ -22,7 +23,6 @@ class DatabaseConnection:
 # ENSURE TABLES
 with DatabaseConnection('data') as connection:
 	cursor = connection.cursor()
-	cursor.execute("PRAGMA foreign_keys = ON;")
 	# - - - people - - -
 	cursor.execute(
 		'CREATE TABLE IF NOT EXISTS people('
@@ -109,6 +109,35 @@ with DatabaseConnection('data') as connection:
 		'veto_power text,'
 		'expire_date timestamp not null,'
 		'PRIMARY KEY (id)'
+		')'
+	)
+	# - - - characters - - -
+	cursor.execute(
+		'CREATE TABLE IF NOT EXISTS characters('
+		'id integer not null,'
+		'name text not null,'
+		'person_id integer not null,'
+		'PRIMARY KEY (id),'
+		'UNIQUE (id, person_id),'
+		'FOREIGN KEY (person_id) REFERENCES people(id) ON DELETE CASCADE'
+		')'
+	)
+	# - - - voices - - -
+	cursor.execute(
+		'CREATE TABLE IF NOT EXISTS voices('
+		'id integer not null,'
+		'PRIMARY KEY (id)'
+		')'
+	)
+	# - - - con_character_voice - - -
+	cursor.execute(
+		'CREATE TABLE IF NOT EXISTS con_character_voice('
+		'person_id integer not null,'
+		'character_id integer not null,'
+		'voice_id integer not null,'
+		'PRIMARY KEY (person_id, voice_id),'
+		'FOREIGN KEY (character_id, person_id) REFERENCES characters(id, person_id) ON DELETE CASCADE, '
+		'FOREIGN KEY (voice_id) REFERENCES voices(id) ON DELETE CASCADE'
 		')'
 	)
 

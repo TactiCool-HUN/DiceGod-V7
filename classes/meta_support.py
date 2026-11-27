@@ -92,7 +92,7 @@ class PermissionLevel:
 
 	def __ge__(self, other):
 		try:
-			return int(self) > int(other)
+			return int(self) >= int(other)
 		except ValueError:
 			return int(self) >= int(self._str_to_int[other])
 

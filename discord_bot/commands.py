@@ -226,6 +226,7 @@ def _force_title(title: str, target: cm.Person, tier: str):
 async def remove_title(interaction: discord.Interaction, title: str, target: discord.User = None):
 	if target is None:
 		_remove_title(title, cm.Person(interaction))
+		await td.send_message(interaction, 'Title removed.', ephemeral = True)
 		return
 
 	if cm.Person(interaction).permission_level < 3:
@@ -233,6 +234,7 @@ async def remove_title(interaction: discord.Interaction, title: str, target: dis
 		return
 
 	_remove_title(title, cm.Person(target))
+	await td.send_message(interaction, 'Title removed.', ephemeral = True)
 
 
 def _remove_title(title: str, person: cm.Person):
@@ -248,8 +250,8 @@ def _remove_title(title: str, person: cm.Person):
 @discord.app_commands.describe(response = 'Write the response here.')
 @discord.app_commands.describe(target = '@ the person')
 async def add_personal_response(interaction: discord.Interaction, response: str, target: discord.User):
-	if cm.Person(interaction).permission_level < 3:
-		await td.send_message(interaction, 'Admin only command.')
+	if cm.Person(interaction).permission_level < 4:
+		await td.send_message(interaction, 'Creator only command.')
 		return
 
 	if cm.Person(target).add_response(response):
@@ -458,7 +460,10 @@ async def statistics(interaction: discord.Interaction, person: discord.Member = 
 		description = general,
 		color = initiator.settings.color,
 	)
-	embed.set_author(name = initiator.member.display_name, icon_url = initiator.member.avatar.url)
+	try:
+		embed.set_author(name = initiator.member.display_name, icon_url = initiator.member.avatar.url)
+	except AttributeError:
+		pass
 
 	for element in fields:
 		embed.add_field(name = element[0], value = element[1])
@@ -609,7 +614,7 @@ async def sync(ctx: discord.ext.commands.Context):
 	discord.app_commands.Choice(name = '30sec (recommended)', value = 30),
 	discord.app_commands.Choice(name = '1 minute', value = 60),
 	discord.app_commands.Choice(name = '5 minutes', value = 60*5),
-	discord.app_commands.Choice(name = '1 hour (if you just want to leave it open)', value = 60*60*60),
+	discord.app_commands.Choice(name = '1 hour (if you just want to leave it open)', value = 60*60),
 ])
 async def quote_game(interaction: discord.Interaction, round_length: int = 30):
 	round_length = int(round_length)
@@ -791,7 +796,9 @@ async def frog_of_the_day(interaction: discord.Interaction):
 		await td.send_message(interaction, 'HOW DARE YOU REQUEST MORE THAN ONE FROG A DAY?\nDO NOT CROSS ME FOOL.\n-# management will hear about this :eyes:', ephemeral = False, silent = False)
 		await td.send_message(cm.Person(282869456664002581), f'Warning: {person.user.display_name} tried to abuse the frog command.', silent = False)
 
-
+@bot.tree.command(name = 'character_management', description = 'Manage your own characters.')
+async def character_management(interaction: discord.Interaction):
+	person = cm.Person(interaction)
 
 
 pass

@@ -77,13 +77,13 @@ async def on_member_update(before: discord.Member, after: discord.Member):
 	if roles_added:
 		for role in roles_added:
 			if role.id == 1159498034795794603:  # person just joined
-				splitter_1 = guild.get_role(1170868005824122921)
-				splitter_2 = guild.get_role(1170867216812609606)
-				splitter_3 = guild.get_role(1170867216812609606)
-				splitter_4 = guild.get_role(1170866746194931742)
-				splitter_5 = guild.get_role(1170864676574351380)
+				splitter_1 = guild.get_role(1170868005824122921)  # misc
+				#splitter_2 = guild.get_role()  
+				splitter_3 = guild.get_role(1170867216812609606)  # tables
+				splitter_4 = guild.get_role(1170866746194931742)  # veterancy
+				splitter_5 = guild.get_role(1170864676574351380)  # personal
 				await member.add_roles(splitter_1)
-				await member.add_roles(splitter_2)
+				#await member.add_roles(splitter_2)
 				await member.add_roles(splitter_3)
 				await member.add_roles(splitter_4)
 				await member.add_roles(splitter_5)

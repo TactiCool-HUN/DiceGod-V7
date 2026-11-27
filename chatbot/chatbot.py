@@ -69,7 +69,9 @@ def text_rando(text: str, **kwargs) -> str:
 
 
 def stealthifier(thread: bool, content: str, text_to_send: str) -> str:
-	if thread or (content[0] == '(' and content[-1] == ')'):
+	if thread:
+		text_to_send = '(' + text_to_send + ')'
+	if len(content) != 0 and content[0] == '(' and content[-1] == ')':
 		text_to_send = '(' + text_to_send + ')'
 
 	return text_to_send
@@ -137,7 +139,7 @@ async def response_director(message: discord.Message):
 		if message.reference and game['id'] == message.reference.message_id:
 			await fireball_sweeper.response(message)
 			return
-		elif game['channel_id'] == message.channel.id and message.content[:4] in ['flag', 'mark', 'open'] or message.content[:7] == 'explore':
+		elif game['channel_id'] == message.channel.id and (message.content[:4] in ['flag', 'mark', 'open'] or message.content[:7] == 'explore'):
 			await fireball_sweeper.response(message, game['id'])
 			learn = False
 	
@@ -200,7 +202,7 @@ async def response_director(message: discord.Message):
 		response_list.append(stealthifier(thread, content, text_rando('the DNA of the soul')))
 	if 'say what?' in content:
 		response_list.append(stealthifier(thread, content, text_rando('what?', ending_rando = False)))
-	if 'no u' in content or 'no you' in content and random.randint(1, 5) != 1:
+	if ('no u' in content or 'no you' in content) and random.randint(1, 5) != 1:
 		response_list.append(stealthifier(thread, content, text_rando('no u')))
 	if 'goodbot' in content.lower().replace(' ', ''):
 		response_list.append(stealthifier(thread, content, '<:zorablush:1021403403768844308>'))

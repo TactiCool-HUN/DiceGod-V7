@@ -33,8 +33,10 @@ async def roll_initiation(
 		multiplier: int = 1,
 		reroll_pieces: list[cd.RollPiece] = None
 ):
-	# dice roll
 	async with td.Load(interaction = identifier, text = text):
+		if not (0 < multiplier <= 25):
+			raise ValueError('Multiplier must be between 1 and 25')
+		
 		if reroll_pieces is None:
 			roll_pieces: list[cd.RollPiece] = roll_parse(text)
 			ignore_resolve_error = False
@@ -63,13 +65,12 @@ def roll_parse(roll_text_og: str) -> list[cd.RollPiece]:
 
 def create_roll_pieces(incoming_text: str) -> list[cd.RollPiece]:
 	current_sequence = None
+	piece = None
 	roll_pieces: list[cd.RollPiece] = []
 
 	for char in incoming_text:
 		if current_sequence == 'number':
 			if char.isnumeric():
-				# noinspection PyUnboundLocalVariable
-				# this variable will always exist if current_sequence has a value
 				piece.value += char
 				continue
 			else:
@@ -100,6 +101,16 @@ def create_roll_pieces(incoming_text: str) -> list[cd.RollPiece]:
 				current_sequence = 'number'
 				piece = cd.RollPiece(current_sequence, char)
 				continue
+			elif (
+				char.isalpha()
+				and len(roll_pieces) >= 2
+				and roll_pieces[-1].type == 'number'
+				and roll_pieces[-2].type == 'operator'
+				and roll_pieces[-2] == 'd'
+			):
+				current_sequence = 'roll_modifier'
+				piece = cd.RollPiece(current_sequence, char)
+				continue
 			elif char in ['+', '-', '*', '/', 'd']:
 				roll_pieces.append(cd.RollPiece('operator', char))
 				continue
@@ -111,12 +122,8 @@ def create_roll_pieces(incoming_text: str) -> list[cd.RollPiece]:
 				roll_pieces.append(cd.RollPiece('parentheses', char))
 				current_sequence = None
 				piece = None
-			elif roll_pieces[-1].type == 'number' and roll_pieces[-2].type == 'operator' and roll_pieces[-2] == 'd':
-				current_sequence = 'roll_modifier'
-				piece = cd.RollPiece(current_sequence, char)
-				continue
 			else:
-				raise ValueError('Unexpected value at: roll_resolve() -> new sequence')
+				raise ValueError(f'Unexpected value at: roll_resolve() -> new sequence\nUnexpected value is: {char}')
 
 	if piece:
 		roll_pieces.append(piece)
@@ -127,15 +134,19 @@ def create_dice(roll_pieces: list[cd.RollPiece]) -> list[cd.RollPiece]:
 	i = 0
 	while i < len(roll_pieces):
 		if roll_pieces[i].type == 'operator' and roll_pieces[i] == 'd':
-			if roll_pieces[i - 1].type == 'number':
-				amount = roll_pieces[i - 1]
-			elif roll_pieces[i - 1] == ')':
+			previous_piece = roll_pieces[i - 1]
+			next_piece = roll_pieces[i + 1]
+			
+			if previous_piece.type == 'number':
+				amount = previous_piece
+			elif previous_piece == ')':
 				raise ValueError(f'Cannot process parentheses calculations for dice.')
 			else:
 				raise ValueError(f'Unexpected non-numeric value next to operational \'d\'!\nValue: {roll_pieces[i - 1]}')
-			if roll_pieces[i + 1].type == 'number':
-				size = roll_pieces[i + 1]
-			elif roll_pieces[i + 1] == '(':
+			
+			if next_piece.type == 'number':
+				size = next_piece
+			elif next_piece == '(':
 				raise ValueError(f'Cannot process parentheses calculations for dice.')
 			else:
 				raise ValueError(f'Unexpected non-numeric value next to operational \'d\'!\nValue: {roll_pieces[i + 1]}')
